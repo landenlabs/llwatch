@@ -42,6 +42,8 @@
 #include <Windows.h>
 
 #include <iostream>
+#include <cctype>
+#include <cstring>
 #include <string>
 #include <stdio.h> 
 #include <strsafe.h>
@@ -199,11 +201,34 @@ int main(int argc, const char *argv[])
 		return -1;
 	}
 
+	// Pre-scan for help options (-h is already "home cursor", and getopt treats "--" as end of options).
+	// Only check args before the "--" which separates llwatch options from the command to run.
+	for (int idx = 1; idx < argc; idx++)
+	{
+		if (strcmp(argv[idx], "--") == 0)
+			break;
+		if (strcmp(argv[idx], "--help") == 0 || strcmp(argv[idx], "-help") == 0 || strcmp(argv[idx], "-?") == 0)
+		{
+			std::cout << sUsage;
+			return 0;
+		}
+	}
+
 	lstring cmdLine = GetCommandLine();
     size_t eraseCnt = strlen(argv[0]) + 1 + ((cmdLine.at(0) == '"') ? 2 : 0);
     cmdLine.erase(0, eraseCnt);
-	int off = (int)cmdLine.find("--");
-	if (off != -1)
+	// Find the first stand-alone "--" token (whitespace or string edge on both sides),
+	// so "--" embedded in an option value (ex: -g "a--b") is not taken as end of options.
+	size_t off = 0;
+	while ((off = cmdLine.find("--", off)) != std::string::npos)
+	{
+		bool startOk = (off == 0 || isspace((unsigned char)cmdLine[off - 1]));
+		bool endOk = (off + 2 == cmdLine.length() || isspace((unsigned char)cmdLine[off + 2]));
+		if (startOk && endOk)
+			break;
+		off += 2;
+	}
+	if (off != std::string::npos)
 		cmdLine.erase(0, off + 2);
 
 	cmdLine.trim();

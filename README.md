@@ -3,7 +3,7 @@
     <td>
       <!-- VERSION -->v6.05.26<br>
       <!-- DATE -->27-May-2026<br>
-      macOS<br>
+      Windows<br>
       <a href="https://landenlabs.com">Home</a>
     </td>
     <td>
@@ -17,13 +17,12 @@
 # llwatch
 ![https://landenlabs.com/console/llwatch/llwatch64.png](https://landenlabs.com/console/llwatch/llwatch.jpg)
 
-#LLWatch
 Windows / DOS   Watch program execution similar to unix / linux watch command
 
 LLWatch repeats execution of a DOS command and monitors its console output.
 Optionally homing the cusor and highlighting changes.
 
- [![Build status](https://travis-ci.org/landenlabs/llwatch.svg?branch=master)](https://travis-ci.org/landenlabs/llwatch)
+ [![Build status](https://github.com/landenlabs/llwatch/actions/workflows/build.yml/badge.svg)](https://github.com/landenlabs/llwatch/actions/workflows/build.yml)
 
 
 Visit home website
@@ -41,7 +40,7 @@ SUMMARY:
   Watch - execute a program periodically, showing output
 
 USAGE:
-  llwatch [-dhv] [-t #lines][-b #lines] [-n <seconds>] -- <command>
+  llwatch [-dhv] [-t #lines][-b #lines] [-n &lt;seconds&gt;] -- &lt;command&gt;
 
 DESCRIPTION:  Watch runs command repeatedly, displaying its output. This allows you to
   Watch the program output change over time. By default, the program is run
@@ -49,16 +48,18 @@ DESCRIPTION:  Watch runs command repeatedly, displaying its output. This allows 
 
   -d  Disable highlighting the differences between successive updates.
   -h  Home cursor between updates
-  -n <seconds> Specify update interval, default 2 seconds
-  -t <#lines> Limit output to top # lines, default is 20
-  -b <#lines> Limit output to bottom # lines, default is all
+  -n &lt;seconds&gt; Specify update interval, default 2 seconds
+  -t &lt;#lines&gt; Limit output to top # lines, default is 20
+  -b &lt;#lines&gt; Limit output to bottom # lines, default is all
   -v  Toggle verbose output
-  -g <pattern> Match grep pattern for line to show.
-  -r <replace> Use with -g and perform replacement per line.
+  -g &lt;pattern&gt; Match grep pattern for line to show.
+  -r &lt;replace&gt; Use with -g and perform replacement per line.
 
 EXAMPLES:
     To watch the contents of a directory change, you could use:
        llwatch -- cmd /c dir *.txt
+    To monitor time
+       llwatch -h -- cmd /c "time / t"
 
     Use find to filter command output
        llwatch -- cmd /c "c:\Windows\System32\tasklist.exe | find "Console""
