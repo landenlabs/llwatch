@@ -78,3 +78,12 @@ Example of scrolling output and highlighted changes:
 Example of updating screen with 'home screen' enabled:
 
 ![https://landenlabs.com/console/llwatch/refresh.gif](https://landenlabs.com/console/llwatch/refresh.gif)
+
+### Install on Windows (signed release)
+
+Download `llwatch-<version>-x64.zip` from the [release](https://github.com/landenlabs/llwatch/releases),
+unblock it, extract it, and run `powershell -ExecutionPolicy Bypass -File .\install-msix.ps1`.
+`llwatch.exe` and its MSIX package are signed with a self-signed `CN=LanDen Labs` certificate, which
+the script trusts with one UAC prompt. The package puts the `llwatch` command on your PATH.
+`uninstall-msix.ps1` removes it again. See [how-to-install.md](how-to-install.md);
+`scripts\build-dist.ps1` builds the signed zip locally.

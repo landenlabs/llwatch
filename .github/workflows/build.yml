@@ -22,13 +22,62 @@ jobs:
           $exe = Get-ChildItem -Recurse -Filter "llwatch.exe" |
                  Where-Object { $_.DirectoryName -match "Release" } |
                  Select-Object -First 1
+          if (-not $exe) { throw "llwatch.exe not found under Release/" }
           Copy-Item $exe.FullName "llwatch.exe"
+
+      # Signing certificate: if repo secrets MSIX_CERT_BASE64 (base64 .pfx) and MSIX_CERT_PASSWORD
+      # are set, that certificate is used and its subject becomes the package Publisher. Otherwise a
+      # self-signed 'CN=LanDen Labs' certificate is generated for this build (private key discarded
+      # afterwards); its public .cer ships in the zip so install-msix.ps1 can trust it.
+      - name: Prepare signing certificate
+        id: cert
+        shell: pwsh
+        env:
+          MSIX_CERT_BASE64: ${{ secrets.MSIX_CERT_BASE64 }}
+          MSIX_CERT_PASSWORD: ${{ secrets.MSIX_CERT_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          if ($env:MSIX_CERT_BASE64) {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:MSIX_CERT_BASE64))
+            $pass = $env:MSIX_CERT_PASSWORD
+            $timestamp = 'http://timestamp.digicert.com'
+          } else {
+            $pass = [guid]::NewGuid().ToString('N')
+            echo "::add-mask::$pass"
+            $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=LanDen Labs' `
+              -KeyUsage DigitalSignature -FriendlyName 'LanDen Labs code signing' `
+              -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(5) `
+              -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+            Export-PfxCertificate -Cert $cert -FilePath $pfx `
+              -Password (ConvertTo-SecureString $pass -AsPlainText -Force) | Out-Null
+            Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -DeleteKey
+            $timestamp = ''
+          }
+          "pfx=$pfx"             >> $env:GITHUB_OUTPUT
+          "password=$pass"       >> $env:GITHUB_OUTPUT
+          "timestamp=$timestamp" >> $env:GITHUB_OUTPUT
+
+      - name: Sign + package
+        shell: pwsh
+        run: |
+          ./scripts/build-dist.ps1 -ExePath llwatch.exe -Version '${{ github.ref_name }}' `
+            -PfxPath '${{ steps.cert.outputs.pfx }}' -PfxPassword '${{ steps.cert.outputs.password }}' `
+            -TimestampUrl '${{ steps.cert.outputs.timestamp }}'
+
+      - name: Remove signing certificate
+        if: always()
+        shell: pwsh
+        run: Remove-Item (Join-Path $env:RUNNER_TEMP 'signing.pfx') -ErrorAction SilentlyContinue
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-binary
-          path: llwatch.exe
+          path: |
+            dist/*.zip
+            dist/*/llwatch.exe
+            dist/*/*.msix
+            dist/*/llwatch.cer
 
   release:
     needs: [build-windows]
@@ -47,7 +96,10 @@ jobs:
           name: ${{ github.ref_name }}
           prerelease: false
           files: |
-            windows-binary/llwatch.exe
+            windows-binary/*.zip
+            windows-binary/*/llwatch.exe
+            windows-binary/*/*.msix
+            windows-binary/*/llwatch.cer
 
       - name: Release (latest)
         if: github.ref == 'refs/heads/main'
@@ -56,4 +108,8 @@ jobs:
           tag_name: latest
           name: Latest Build
           prerelease: true
-          files: windows-binary/llwatch.exe
+          files: |
+            windows-binary/*.zip
+            windows-binary/*/llwatch.exe
+            windows-binary/*/*.msix
+            windows-binary/*/llwatch.cer
