@@ -53,7 +53,7 @@ typedef unsigned int uint;
 typedef std::string String;
 
 #define BUFSIZE 4096 
-#define VERSION "v6.05.26"
+#define VERSION "v6.12.10"
 
 char sUsage[] =
 "\n"

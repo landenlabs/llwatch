@@ -1,8 +1,8 @@
 ﻿<table border="0">
   <tr>
     <td>
-      <!-- VERSION -->v6.05.26<br>
-      <!-- DATE -->27-May-2026<br>
+      <!-- VERSION -->v6.12.10<br>
+      <!-- DATE -->10-Dec-2026<br>
       Windows<br>
       <a href="https://landenlabs.com">Home</a>
     </td>
@@ -32,7 +32,7 @@ Visit home website
 
 Help Banner:
 <pre>
-LLWatch <!-- VERSION -->v6.05.26<!-- DATE -->27-May-2026
+LLWatch <!-- VERSION -->v6.12.10<!-- DATE -->10-Dec-2026
 By: Dennis Lang
 https://landenlabs.com/
 
